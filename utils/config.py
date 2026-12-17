@@ -4,16 +4,31 @@ CONFIGURACIÓN CENTRALIZADA (UTILS / CONFIG.PY)
 
 import os
 import json
+import shutil
 import pymysql
 from dotenv import load_dotenv
+from utils.paths import is_frozen, resource_dir, data_dir
 
 # Determinar la ruta base absoluta del proyecto de forma invariable
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG_FILE_PATH = os.getenv("CONFIG_FILE_PATH", os.path.join(BASE_DIR, "config.json"))
-SQLITE_DEFAULT_PATH = os.path.join(BASE_DIR, "data", "inventario_clinica.db")
+BASE_DIR = str(resource_dir())
+# En ejecución empaquetada los datos persistentes van al directorio de usuario
+DATA_DIR = str(data_dir())
+PERSIST_DIR = DATA_DIR if is_frozen() else BASE_DIR
+
+CONFIG_FILE_PATH = os.getenv("CONFIG_FILE_PATH", os.path.join(PERSIST_DIR, "config.json"))
+SQLITE_DEFAULT_PATH = os.path.join(PERSIST_DIR, "data", "inventario_clinica.db")
+
+# En la primera ejecución empaquetada, sembrar config.json desde los recursos
+if is_frozen() and not os.path.exists(CONFIG_FILE_PATH):
+    bundled_config = os.path.join(BASE_DIR, "config.json")
+    if os.path.exists(bundled_config):
+        try:
+            shutil.copy2(bundled_config, CONFIG_FILE_PATH)
+        except Exception:
+            pass
 
 # Cargar variables de entorno del archivo .env si existe en la raíz
-load_dotenv(os.path.join(BASE_DIR, ".env"))
+load_dotenv(os.path.join(PERSIST_DIR, ".env"))
 
 
 def _safe_int_env(key: str, default: int) -> int:

@@ -1,2 +1,4 @@
 .njd/
 __pycache__/
+dist/
+build/

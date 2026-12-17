@@ -548,8 +548,9 @@ class LoginDialog(QDialog):
         )
         if QMessageBox.question(self, "¡ALERTA CRÍTICA DE CORRUPCIÓN!", msg, QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
             try:
-                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-                backups_dir = os.path.join(base_dir, "backups")
+                from utils.paths import backups_dir as get_backups_dir
+                base_dir = str(get_backups_dir().parent)
+                backups_dir = str(get_backups_dir())
 
                 if not os.path.exists(backups_dir):
                     raise FileNotFoundError("No se encontró el directorio de respaldos de seguridad.")

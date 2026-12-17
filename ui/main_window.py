@@ -340,8 +340,8 @@ class ClinicaInventarioApp(QMainWindow):
     def _hacer_backup(self):
         try:
             if getattr(self.db, "is_sqlite", False):
-                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-                backups_dir = os.path.join(base_dir, "backups")
+                from utils.paths import backups_dir as get_backups_dir
+                backups_dir = str(get_backups_dir())
                 os.makedirs(backups_dir, exist_ok=True)
 
                 sqlite_path = getattr(Config, "SQLITE_PATH", "")
